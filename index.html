@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bahçemiz</title>
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bahçemiz"><link rel="apple-touch-icon" href="simge.png"><link rel="icon" href="simge.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@500;700;800&display=swap">
@@ -51,6 +51,20 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--ink)}
 [hidden]{display:none!important}
 .ss.simdi .adi{color:#f28bab}.ss.simdi svg{opacity:1}
 .kod{font-weight:700;font-size:14px;overflow-wrap:anywhere;background:var(--soft);padding:10px;margin:4px 0 8px;user-select:all;-webkit-user-select:all}ol{padding-left:22px;margin:8px 0}li{margin-bottom:6px}
+/* çentik ve ana ekran çizgisi */
+main{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}main.ev{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}#yakin{top:calc(14px + env(safe-area-inset-top,0px))}
+button{touch-action:manipulation}
+/* tablet */
+.tablet #ekran,.tablet #alt nav,.tablet #yakin{zoom:var(--z)}.tablet #alt nav{max-width:560px}
+.tablet main{max-width:calc(580px*var(--z));padding-bottom:calc(90px*var(--z) + env(safe-area-inset-bottom,0px))}.tablet main.dar{max-width:calc(480px*var(--z))}
+.tablet main.ev{max-width:none;padding-bottom:calc(72px*var(--z) + env(safe-area-inset-bottom,0px))}.tablet main.ev #ekran{width:100%;max-width:440px;align-self:center}
+/* yatay tablet: iki sütun */
+.yatay main,.yatay main.dar{max-width:none;padding-inline:calc(24px + env(safe-area-inset-left,0px))}
+.yatay main.ev{flex-direction:row;align-items:center;justify-content:center;gap:32px}.yatay main.ev #sahne{left:0;transform:none;margin:0}.yatay main.ev #ekran{margin:0;flex:0 1 360px;align-self:center}
+.yatay .e-seans #seans,.yatay .e-mola #seans{position:relative;padding-left:56%;min-height:calc((100dvh - 60px)/var(--z));display:flex;flex-direction:column;justify-content:center}.yatay .e-seans #seans>button,.yatay .e-mola #seans>button{align-self:center}.yatay .e-seans #seans>button.ana{align-self:stretch}
+.yatay #oda,.yatay #dans,.yatay #kizgin{position:absolute;left:0;top:50%;transform:translateY(-50%);width:53%}.yatay #kizgin{width:42%;left:5%}
+.yatay .e-takvim,.yatay .e-dersler,.yatay .e-ayar{columns:2;column-gap:20px}.yatay #ekran .kart{break-inside:avoid}.yatay .e-takvim h1,.yatay .e-dersler h1,.yatay .e-ayar h1{column-span:all}.yatay .e-takvim>.sat:not(.kart){break-after:avoid}
+.yatay .e-tablo,.yatay .e-muzik,.yatay .e-kur,.yatay .e-katil,.yatay .e-davet,.yatay .e-kart{max-width:560px;margin:auto}
 </style></head><body>
 <canvas id="gokyuzu" aria-hidden="true"></canvas><main><button id="yakin" class="k" data-a="yakin">Yaklaş</button><div id="sahne"><canvas id="zar" role="img" aria-label="12 yüzlü bahçe zarı"></canvas><div id="ipucu" role="status" hidden></div></div><div id="ekran"></div>
 </main>

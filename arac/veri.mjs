@@ -15,12 +15,18 @@ function bulut(kod,ayar){
  const app=initializeApp(ayar),auth=getAuth(app),db=getDatabase(app);
  if(ayar.taklit){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectDatabaseEmulator(db,'127.0.0.1',9000)}
  let fark=0;const giris=signInAnonymously(auth);
+ /* sunucuya ulaşmadan sayfa kapanırsa kalıcı kayıtlar kaybolmasın: bekleyenler cihazda tutulur, açılışta yeniden gönderilir */
+ const KY='kuyruk-'+kod,kuyruk=()=>{try{return JSON.parse(localStorage.getItem(KY)||'{}')}catch{return{}}},sakla=q=>{try{localStorage.setItem(KY,JSON.stringify(q))}catch{}},
+  kalici=m=>Object.fromEntries(Object.entries(m).filter(([k])=>/^(ekim|ceza|olay|ders|ad)(\/|$)/.test(k))),
+  sil=id=>{const q=kuyruk();delete q[id];sakla(q)},tam=m=>Object.fromEntries(Object.entries(m).map(([k,x])=>[`oda/${kod}/${k}`,x??null]));
+ giris.then(async()=>{for(const[id,m]of Object.entries(kuyruk()).sort()){try{await update(ref(db),tam(m))}catch{}sil(id)}}).catch(hataYok);
  onValue(ref(db,'.info/serverTimeOffset'),s=>{fark=s.val()||0});
  return{
   dinle(f,hata){
    try{const s=localStorage.getItem('son-'+kod);if(s)f(JSON.parse(s),true)}catch{}
    giris.then(()=>onValue(ref(db,'oda/'+kod),s=>{const v=s.val()||{};try{localStorage.setItem('son-'+kod,JSON.stringify(v))}catch{}f(v,false)},hata)).catch(hata)},
-  async yaz(m,d){await giris;const u={};for(const[k,v]of Object.entries(m))u[`oda/${kod}/${k}`]=v??null;for(const[k,v]of Object.entries(d||{}))u[`durum/${kod}/${k}`]=v;return update(ref(db),u)},
+  async yaz(m,d){const p=kalici(m),id=Date.now()+'-'+Math.random().toString(36).slice(2,7);if(Object.keys(p).length)sakla({...kuyruk(),[id]:p});
+   await giris;const u=tam(m);for(const[k,x]of Object.entries(d||{}))u[`durum/${kod}/${k}`]=x;try{await update(ref(db),u)}finally{sil(id)}},
   simdi:()=>Date.now()+fark,
   bagli:f=>onValue(ref(db,'.info/connected'),s=>f(!!s.val()))};
 }
