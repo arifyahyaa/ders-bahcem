@@ -331,15 +331,15 @@ function oda(c,m,k,ikili,dilim,hava,muzik,now,kahve,tek,kalpler=[]){const kiz=ik
 let plakAci=0;
 
 /* tablo çiçekleri, hep pembe: küçük çiçek, normal çiçek, sarılı buket, büyük buket */
-function gunCicek(s){const g=new G(26,26),P='#f28bab',A='#ffc2d2',K='#c9506f',Y='#5c9a55',Z='#7cb65a';
- const cic=(x,y,r,c=P)=>{for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*.4;g.e(x+r*Math.cos(a),y+r*Math.sin(a),r*.75,r*.75,c)}g.e(x,y,r*.5,r*.5,'#ffe08a')};
- if(s==1){g.r(13,15,1,8,Y).r(14,19,2,1,Z).r(12,12,3,3,P).r(13,11,1,5,P).r(11,13,5,1,P).p(13,13,'#ffe08a');return g.o()}
- if(s==2){g.r(13,13,1,11,Y).r(14,20,3,1,Z).p(16,19,Z).r(10,18,3,1,Z).p(10,17,Z);cic(13,8,4);return g.o()}
- const b=s==4;g.e(6,b?10:11,3,2,Y).e(20,b?10:11,3,2,Y).e(13,b?3:6,2,2,Y);
- for(let j=0;j<9;j++){const w=Math.round((b?9:7.5)-j*.8);g.r(13-w,12+j,2*w+1,1,'#fff1e6').r(13+Math.round(w*.3),12+j,w-Math.round(w*.3)+1,1,'#f3d3d6')}
- g.r(11,21,5,1,'#fff1e6').r(10,22,7,2,'#f3d3d6');
- if(b){[[7,10,P],[19,10,P],[10,5,A],[16,5,A],[13,10,K]].forEach(([x,y,c])=>cic(x,y,2.6,c));g.r(10,20,7,1,'#7b1e3a').r(8,19,2,3,'#a83255').r(17,19,2,3,'#a83255').r(12,19,3,3,'#7b1e3a')}
- else{[[9,10,A],[17,10,A],[13,8,P]].forEach(([x,y,c])=>cic(x,y,2.6,c));g.r(11,20,5,1,K)}
+function gunCicek(s){/* kiraz dalı: 1 tomurcuk, 2-4 açan çiçekler */
+ const g=new G(26,26),D='#7a4a34',E='#a06a4c',Z='#7cb65a',K='#e77b9b',A='#ffc2d2';
+ const kir=(x,y,c='#ffd3de')=>{for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*.4;g.e(x+2.3*Math.cos(a),y+2.3*Math.sin(a),1.45,1.45,c)}g.r(x-1,y,3,1,K).r(x,y-1,1,3,K).p(x,y,'#ffe08a')},tom=(x,y)=>g.r(x,y,2,2,K).p(x,y+2,'#5c9a55');
+ for(let i=0;i<20;i++){const x=3+i,y=Math.round(22-i*.85-2*Math.sin(i/6));g.r(x,y,1,i<9?2:1,D);if(i<9)g.p(x,y,E)}
+ for(let i=0;i<6;i++)g.p(9+i,17+Math.round(i*.3),D).p(12-Math.round(i*.3),14-i,D);g.r(4,19,2,1,Z);
+ if(s==1){tom(10,7);tom(15,17);tom(21,4);tom(15,9);g.r(18,10,2,1,Z)}
+ else if(s==2){kir(11,9);kir(18,8,A);tom(15,18);tom(22,3)}
+ else if(s==3){kir(10,8);kir(17,10,A);kir(21,4);kir(15,18);tom(5,16)}
+ else{[[10,7],[16,5,A],[21,5],[6,15,A],[15,11],[20,11,A],[14,19]].forEach(q=>kir(...q));g.p(22,20,A).p(20,23,A).p(9,22,A)}
  return g.o()}
 /* sprite -> <canvas> */
 function resim(g,c){c.width=g.w;c.height=g.h;const x=c.getContext('2d');g.d.forEach((k,i)=>{if(k){x.fillStyle=k;x.fillRect(i%g.w,i/g.w|0,1,1)}});return c}
