@@ -1,5 +1,5 @@
 /* Dosyalar cihazdan açılır, internet beklenmez. Her yeni sürümde AD değişmeli: yeni dosyalar topluca iner, eskiler silinir. */
-const AD='bahce-15',YAZI='yazi-1',DOSYA=['./','ayar.js','veri.js','zar.js','app.js','simge.png'];
+const AD='bahce-16',YAZI='yazi-1',DOSYA=['./','ayar.js','veri.js','sarki.js','zar.js','app.js','simge.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(AD).then(c=>c.addAll(DOSYA.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=AD&&x!=YAZI).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url),yazi=/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);if(e.request.method!='GET'||u.origin!=location.origin&&!yazi)return;

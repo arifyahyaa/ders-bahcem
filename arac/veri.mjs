@@ -42,6 +42,13 @@ function bulut(kod,ayar){
    await giris;const u=tam(m);for(const[k,x]of Object.entries(d||{}))u[`durum/${kod}/${k}`]=x;try{await update(ref(db),u)}finally{sil(id)}},
   /* kestirmenin bıraktığı 'yasaklı uygulama açıldı' işareti (sunucu saati) */
   isaret:(kisi,f)=>giris.then(()=>onValue(ref(db,`acildi/${kod}/${kisi}`),s=>s.val()&&f(s.val()),hataYok)).catch(hataYok),
+  /* Şarkılar: sarki/{kod}/{id}=bilgi, sarkiveri/{kod}/{id}/{n|k<sürüm>}=base64 parça ya da kapak.
+     Ses, seans iletilerini bekletmesin diye canlı bağlantıdan değil ayrı isteklerle taşınır. */
+  sarkilar:(f,h)=>giris.then(()=>onValue(ref(db,'sarki/'+kod),s=>f(s.val()||{}),h)).catch(h),
+  sarkiBilgi:(id,m)=>update(ref(db),Object.fromEntries(Object.entries(m).map(([k,x])=>[`sarki/${kod}/${id}/${k}`,x]))),
+  sarkiSil:id=>update(ref(db),{[`sarki/${kod}/${id}`]:null,[`sarkiveri/${kod}/${id}`]:null}),
+  parca:async(id,n,veri)=>{await giris;const t=await auth.currentUser.getIdToken(),taban=ayar.taklit?'http://127.0.0.1:9000':ayar.databaseURL,q=new URLSearchParams({auth:t,...(ayar.taklit?{ns:new URL(ayar.databaseURL).hostname.split('.')[0]}:{}),...(veri==null?{}:{print:'silent'})});
+   const c=await fetch(`${taban}/sarkiveri/${kod}/${id}/${n}.json?${q}`,veri==null?{}:{method:'PUT',body:JSON.stringify(veri)});if(!c.ok)throw Error(c.status==401||c.status==403?'permission':'network '+c.status);return veri==null?c.json():null},
   simdi:()=>Date.now()+fark,
   bagli:f=>onValue(ref(db,'.info/connected'),s=>f(!!s.val()))};
 }

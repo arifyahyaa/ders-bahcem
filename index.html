@@ -24,7 +24,7 @@ button[aria-pressed=true],nav [aria-current]{background:var(--ink);color:var(--c
 .cub{display:grid;grid-template-columns:72px 1fr 62px;gap:8px;align-items:center;margin:8px 0;font-weight:700}
 .cub i{display:block;height:20px;background:var(--soft)}.cub i b{display:block;height:100%}.cub span:last-child{text-align:right}
 #alt{position:fixed;inset:auto 0 0;background:var(--card);border-top:3px solid var(--ink);z-index:2}
-#alt nav{max-width:460px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+#alt nav{max-width:460px;margin:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding-bottom:env(safe-area-inset-bottom,0px)}
 #alt button{border:0;min-height:60px;font-size:23px;padding:6px 2px}
 .gun{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:14px}
 .gun div{aspect-ratio:1;background:var(--soft);display:grid;place-items:center;position:relative}.gun .bos{background:none}.gun .ad{aspect-ratio:auto;background:none;font-weight:700}
@@ -71,9 +71,11 @@ button{touch-action:manipulation}
 .tablet main.tek{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}button:disabled{opacity:.45}
 /* iOS tarih kutusu kendi genişliğini dayatmasın */
 form>*{min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;min-width:0;max-width:100%;text-align:left}input::-webkit-date-and-time-value{text-align:left;margin:0}
-.e-muzik{display:flex;flex-direction:column;min-height:calc((var(--y,100svh) - 150px*var(--z,1))/var(--z,1))}.e-muzik .ipucu{margin-bottom:16px}.e-muzik .disli{margin:auto 0 0;align-self:flex-start;line-height:0}.yatay .e-muzik{margin:0 auto}
+.disli{border:0;background:none;color:inherit;opacity:.6;min-width:44px;padding:0;line-height:0;display:grid;place-items:center;flex:none;align-self:flex-start}
+.kapak,.kck{object-fit:cover;display:block}.bosk{display:grid;place-items:center;background:#5a4564;color:#fff3dc}.bosk svg{width:55%}.sesnot:empty{display:none}.sesnot{font-size:14px;overflow-wrap:anywhere}
+.ssat{display:flex;gap:8px;align-items:center}.ssat .sarki{min-width:0;flex:1}.ssat .sarki span{overflow-wrap:anywhere}.ssat>.k{flex:none}
 </style></head><body>
 <canvas id="gokyuzu" aria-hidden="true"></canvas><main><button id="yakin" class="k" data-a="yakin">Yaklaş</button><div id="sahne"><canvas id="zar" role="img" aria-label="12 yüzlü bahçe zarı"></canvas><div id="ipucu" role="status" hidden></div></div><div id="ekran"></div>
 </main>
 <div id="alt"><nav aria-label="Bölümler"></nav></div><audio id="ses"></audio>
-<script src="ayar.js"></script><script src="veri.js"></script><script src="zar.js"></script><script src="app.js"></script></body></html>
+<script src="ayar.js"></script><script src="veri.js"></script><script src="sarki.js"></script><script src="zar.js"></script><script src="app.js"></script></body></html>
