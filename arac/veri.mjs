@@ -1,6 +1,6 @@
 /* Veri katmanı. ayar.js'de Firebase bilgisi varsa Realtime Database, yoksa yalnızca bu tarayıcıda çalışan deneme kaydı. */
 import {initializeApp} from 'firebase/app';
-import {getAuth,signInAnonymously,connectAuthEmulator,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'firebase/auth';
+import {getAuth,signInAnonymously,connectAuthEmulator,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,GoogleAuthProvider,signInWithPopup,signInWithCredential} from 'firebase/auth';
 import {getDatabase,ref,get,onValue,update,connectDatabaseEmulator} from 'firebase/database';
 
 const koy=(o,yol,v)=>{const p=yol.split('/');let q=o;for(const k of p.slice(0,-1))q=q[k]&&typeof q[k]=='object'?q[k]:(q[k]={});if(v==null)delete q[p.at(-1)];else q[p.at(-1)]=v};
@@ -19,6 +19,8 @@ function baglan(ayar){if(bag)return bag;
 /* mail ile giriş: uye/{kod}/{kisi}=uid (kim hangi avatar), kisi/{uid}={kod,kisi} (hesabın bahçesi) */
 function hesap(ayar){const{auth,db}=baglan(ayar),oku=async y=>(await get(ref(db,y))).val();auth.languageCode='tr';
  return{hazir:auth.authStateReady(),mail:()=>auth.currentUser?.email||'',
+  /* pencere doğrudan dokunuşla açılmalı, araya bekleme girerse Safari engeller; taklitte pencere yerine deneme hesabı */
+  google:()=>{if(ayar.taklit)return signInWithCredential(auth,GoogleAuthProvider.credential(JSON.stringify({sub:ayar.taklitMail,email:ayar.taklitMail,email_verified:true})));const g=new GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return signInWithPopup(auth,g)},
   gir:(m,s)=>signInWithEmailAndPassword(auth,m,s),ac:(m,s)=>createUserWithEmailAndPassword(auth,m,s),sifre:m=>sendPasswordResetEmail(auth,m),cik:()=>signOut(auth),
   bahcem:()=>oku('kisi/'+auth.currentUser.uid),
   uyeOl:(kod,kisi)=>update(ref(db),{[`uye/${kod}/${kisi}`]:auth.currentUser.uid,['kisi/'+auth.currentUser.uid]:{kod,kisi}}),
