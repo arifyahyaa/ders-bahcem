@@ -34,24 +34,6 @@
         }
       }
     },
-    "sarki": {
-      "$kod": {
-        ".read": "auth != null && (root.child('uye/'+$kod+'/o').val() == auth.uid || root.child('uye/'+$kod+'/sen').val() == auth.uid)",
-        "$id": {
-          ".write": "auth != null && (root.child('uye/'+$kod+'/o').val() == auth.uid || root.child('uye/'+$kod+'/sen').val() == auth.uid)",
-          ".validate": "newData.child('ad').isString() && newData.child('ad').val().length <= 200 && newData.child('boy').isNumber() && newData.child('boy').val() <= 15728640"
-        }
-      }
-    },
-    "sarkiveri": {
-      "$kod": {
-        "$id": {
-          ".read": "auth != null && (root.child('uye/'+$kod+'/o').val() == auth.uid || root.child('uye/'+$kod+'/sen').val() == auth.uid)",
-          ".write": "auth != null && (root.child('uye/'+$kod+'/o').val() == auth.uid || root.child('uye/'+$kod+'/sen').val() == auth.uid)",
-          "$n": { ".validate": "newData.isString() && newData.val().length <= 1100000" }
-        }
-      }
-    },
     "durum": {
       "$kod": {
         "$kisi": {
