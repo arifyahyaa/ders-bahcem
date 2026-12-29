@@ -1,0 +1,21 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "oda": {
+      "$kod": {
+        ".read": "auth != null && $kod.length == 20",
+        ".write": "auth != null && $kod.length == 20"
+      }
+    },
+    "durum": {
+      "$kod": {
+        ".read": "$kod.length == 20",
+        "$kisi": {
+          ".write": "auth != null && $kod.length == 20 && ($kisi == 'o' || $kisi == 'sen')",
+          ".validate": "newData.val() == 'evet' || newData.val() == 'hayir'"
+        }
+      }
+    }
+  }
+}
