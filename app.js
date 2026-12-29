@@ -22,7 +22,7 @@ const ceza=k=>S.cezalar.filter(c=>c.kim==k).length,cezaVar=()=>ceza(ben)?ben:cez
 /* birlikte çalışılan günlerin serisi. Haftada (Pzt-Paz) 2 boş gün hakkı var, boş günler art arda gelemez.
    Boş gün seriyi bozmaz ama artırmaz; bugün henüz bitmediği için boş sayılmaz */
 const BOS=2,pzt=n=>{const d=gun(ileri(n));return n-(d.getDay()+6)%7};let hak=BOS;
-const seriBul=()=>{const g=new Set(S.ekim.flat().filter(e=>e.k=='iki'&&!e.sol).map(e=>e.t)),bos={};let n=0,d=g.has(B)?0:-1,son=d;
+const seriBul=()=>{const g=new Set(Object.values(D.ekim||{}).filter(e=>e.k=='iki'&&!e.sol).map(e=>e.t)),bos={};let n=0,d=g.has(B)?0:-1,son=d;
  for(;;d--){if(g.has(ileri(d))){n++;son=d;continue}const h=pzt(d);bos[h]=(bos[h]||0)+1;if(bos[h]>BOS||!g.has(ileri(d-1)))break}
  let u=0;for(let q=pzt(0);q<0;q++)if(q>son&&!g.has(ileri(q)))u++;hak=!g.has(B)&&!g.has(ileri(-1))?0:Math.max(0,BOS-u);return n};
 const DERSLER=false,MUZIK=false;
