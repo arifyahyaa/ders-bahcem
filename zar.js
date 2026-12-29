@@ -66,14 +66,23 @@ const near=N.map(n=>N.map((_,j)=>j).filter(j=>adj(n,N[j])));
 /* üst kenar: bir önceki ay komşusuna göre seçilir */
 const Q=N.map((n,i)=>{const k=N[near[i][(i*2)%5]],u=norm(k.map((v,j)=>v-n[j]*dot(n,k)));return[cross(u,n),u,n]});
 const mul=(q,v)=>[dot(q[0],v),dot(q[1],v),dot(q[2],v)];
-const topOf=m=>N.reduce((b,n,i)=>{const v=mul(Q[m],n);return v[1]>.85&&v[2]>.3?i:b},0);
+const topOf=q=>N.reduce((b,n,i)=>{const v=mul(q,n);return v[1]>.85&&v[2]>.3?i:b},0);
+/* Yüz düzgün beşgen: yazı beş yönden herhangi birinde durabilir. YON[i] o an seçili yön.
+   Zar, yazıyı düzeltmek için dönmez; yazı, yüz öne geldiğinde düz duracak yöne geçer. */
+const YQ=Q.map(([,u,n])=>[0,1,2,3,4].map(k=>{const a=k*Math.PI*.4,s=cross(u,n),w=norm(u.map((v,j)=>v*Math.cos(a)+s[j]*Math.sin(a)));return[cross(w,n),w,n]})),YON=N.map(()=>0),GEC=N.map(()=>null),dur=m=>YQ[m][YON[m]];
+/* yüz en kısa yoldan öne gelse yazısı kaç radyan yatık olurdu */
+const yatik=(q,i,k)=>{const n=mul(q,N[i]),v=mul(q,YQ[i][k][1]),c=v[2]/(1+n[2]);return Math.atan2(v[0]-n[0]*c,v[1]-n[1]*c)};
+/* q bakışına göre yönleri seç; görünen yüz GECIS ms içinde yumuşakça değişir. sabit: dokunulmayacak yüz */
+const GECIS=170;
+function yonSec(q,now,sabit=-1,pay=.77){for(let i=0;i<12;i++){if(i==sabit||GEC[i])continue;const z=mul(q,N[i])[2];if(z<-.6)continue;const gor=z>.02;if(gor&&Math.abs(yatik(q,i,YON[i]))<pay)continue;
+ let en=YON[i],e=Math.abs(yatik(q,i,en))-.02;for(let k=0;k<5;k++){const a=Math.abs(yatik(q,i,k));if(a<e){e=a;en=k}}if(en==YON[i])continue;if(gor&&now!=null)GEC[i]={k:YON[i],t:now};YON[i]=en}}
 /* A yönelimini bakış eksenlerinde ax çevresinde th kadar döndürür */
 function dondur(A,ax,th){const c=Math.cos(th),s=Math.sin(th),cols=[0,1,2].map(j=>{const v=[A[0][j],A[1][j],A[2][j]],x=cross(ax,v),d=dot(ax,v);return v.map((q,i)=>q*c+x[i]*s+ax[i]*d*(1-c))});return[0,1,2].map(i=>cols.map(c=>c[i]))}
 /* A'dan B'ye dönüşün ekseni ve açısı */
 function fark(A,B){const M=[0,1,2].map(i=>[0,1,2].map(j=>dot(B[i],A[j]))),an=Math.acos(Math.max(-1,Math.min(1,(M[0][0]+M[1][1]+M[2][2]-1)/2)));
  let ax=[M[2][1]-M[1][2],M[0][2]-M[2][0],M[1][0]-M[0][1]];if(an<1e-4)return[[0,1,0],0];
  if(Math.hypot(...ax)<1e-3){ax=[0,1,2].map(i=>Math.sqrt(Math.max(0,(M[i][i]+1)/2)));const b=ax.indexOf(Math.max(...ax));for(let i=0;i<3;i++)if(i!=b&&M[b][i]<0)ax[i]*=-1}return[norm(ax),an]}
-function between(a,b,t){const[ax,an]=fark(Q[a],Q[b]);return an<1e-4?Q[b]:dondur(Q[a],ax,(an<1.3?an-2*Math.PI:an)*t)}
+function between(A,B,t){const[ax,an]=fark(A,B);return an<1e-4?B:dondur(A,ax,an*t)}
 const EDGE=[0,1,2,3,4].map(k=>{const a=Math.PI/2+k*Math.PI*.4;return[Math.cos(a),Math.sin(a)]}),INR=.491*R;
 const LIGHT=norm([-.55,.75,.75]);
 
@@ -93,7 +102,7 @@ let night=false;
 /* dönerken: yüz dokuları önceden pişirilir, piksel başına yalnızca okunur */
 const DB=180,DOKU=[];
 function doku(i){if(DOKU[i])return DOKU[i];const t=new Uint8Array(DB*DB*3),ctx={top:-1,g:0,sea:0,drip:-1,x:0};for(let v=0;v<DB;v++)for(let u=0;u<DB;u++){const c=col(tex(0,i,u-DB/2,v-DB/2,9,ctx)[0]);t.set(c,(v*DB+u)*3)}return DOKU[i]=t}
-function hizli(d,id,V,UU,VV,fr,bk,flat,lvl,cy){
+function hizli(d,id,V,UU,VV,fr,bk,flat,lvl,cy,es){
  const y0=Math.max(0,Math.ceil(cy-R)),y1=Math.min(H,cy+R),nf=fr.length,nb=bk.length,al=(l,k)=>Float64Array.from(l,k),
  fa=al(fr,i=>-V[i][0]/V[i][2]),fb=al(fr,i=>-V[i][1]/V[i][2]),fc=al(fr,i=>D/V[i][2]),ba=al(bk,i=>-V[i][0]/V[i][2]),bb=al(bk,i=>-V[i][1]/V[i][2]),bc=al(bk,i=>D/V[i][2]);
  for(let py=y0;py<y1;py++){const y=cy-py;for(let x=-R;x<R;x++){if(x*x+y*y>R*R)continue;
@@ -101,14 +110,16 @@ function hizli(d,id,V,UU,VV,fr,bk,flat,lvl,cy){
   let ok=true;for(let i=0;i<nb;i++)if(bc[i]+ba[i]*x+bb[i]*y>t){ok=false;break}if(!ok)continue;
   for(let i=0;i<flat.length;i++){const w=V[flat[i]];if(w[0]*x+w[1]*y>D)ok=false}if(!ok)continue;
   const f=fr[b],U=UU[f],Z=VV[f],u=Math.round(U[0]*x+U[1]*y+U[2]*t)+DB/2,v=Math.round(Z[0]*x+Z[1]*y+Z[2]*t)+DB/2;if(u<0||v<0||u>=DB||v>=DB)continue;
-  const T=doku(f),o=(v*DB+u)*3,k=py*W+x+CX,l=lvl[f],n=1-l,p=k*4;id[k]=f;d[p]=T[o]*n+52*l;d[p+1]=T[o+1]*n+30*l;d[p+2]=T[o+2]*n+66*l;d[p+3]=255}}}
-function solid(st,m,q,g,dy){
+  const T=doku(f),o=(v*DB+u)*3,k=py*W+x+CX,l=lvl[f],n=1-l,p=k*4,E=es[f];id[k]=f;let c0=T[o],c1=T[o+1],c2=T[o+2];
+  if(E){const a=Math.round(E.u[0]*x+E.u[1]*y+E.u[2]*t)+DB/2,b=Math.round(E.v[0]*x+E.v[1]*y+E.v[2]*t)+DB/2,j=(b*DB+a)*3;if(a>=0&&b>=0&&a<DB&&b<DB){c0=T[j]+(c0-T[j])*E.a;c1=T[j+1]+(c1-T[j+1])*E.a;c2=T[j+2]+(c2-T[j+2])*E.a}}
+  d[p]=c0*n+52*l;d[p+1]=c1*n+30*l;d[p+2]=c2*n+66*l;d[p+3]=255}}}
+function solid(st,m,q,g,dy,rest,now){
  const B=buf[st],d=B.im.data,id=B.id;d.fill(0);id.fill(-1);
- const V=N.map(n=>mul(q,n)),UU=N.map((_,i)=>mul(q,Q[i][0])),VV=N.map((_,i)=>mul(q,Q[i][1])),fr=V.map((v,i)=>i).filter(i=>V[i][2]>.02),bk=V.map((v,i)=>i).filter(i=>V[i][2]<-.02),flat=V.map((v,i)=>i).filter(i=>Math.abs(V[i][2])<=.02);
+ const V=N.map(n=>mul(q,n)),UU=N.map((_,i)=>mul(q,dur(i)[0])),VV=N.map((_,i)=>mul(q,dur(i)[1])),es=GEC.map((e,i)=>{if(!e)return;const a=(now-e.t)/GECIS;if(a>=1||g>0){GEC[i]=null;return}const o=YQ[i][e.k];return{u:mul(q,o[0]),v:mul(q,o[1]),a:Math.max(0,a)}}),fr=V.map((v,i)=>i).filter(i=>V[i][2]>.02),bk=V.map((v,i)=>i).filter(i=>V[i][2]<-.02),flat=V.map((v,i)=>i).filter(i=>Math.abs(V[i][2])<=.02);
  const lvl=V.map(v=>{const l=dot(v,LIGHT);return l>.8?0:l>.55?.1:l>.2?.24:.38});
- const top=topOf(m),ctx={top,g,sea:SEA[m],drip:-1,x:0},cy=CY+dy;
+ const top=topOf(rest),ctx={top,g,sea:SEA[m],drip:-1,x:0},cy=CY+dy;
  const put=(k,c)=>{d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255};
- if(g==0)hizli(d,id,V,UU,VV,fr,bk,flat,lvl,cy);else for(let py=Math.max(0,cy-R|0);py<Math.min(H,cy+R);py++)for(let px=CX-R;px<CX+R;px++){const x=px-CX,y=cy-py;
+ if(g==0)hizli(d,id,V,UU,VV,fr,bk,flat,lvl,cy,es);else for(let py=Math.max(0,cy-R|0);py<Math.min(H,cy+R);py++)for(let px=CX-R;px<CX+R;px++){const x=px-CX,y=cy-py;
   let t=1e9,b=-1;for(const i of fr){const z=(D-V[i][0]*x-V[i][1]*y)/V[i][2];if(z<t){t=z;b=i}}
   let ok=true;for(const i of bk)if((D-V[i][0]*x-V[i][1]*y)/V[i][2]>t){ok=false;break}
   if(ok)for(const i of flat)if(V[i][0]*x+V[i][1]*y>D){ok=false;break}
@@ -265,20 +276,23 @@ const KES={x:CX-86,y:3,w:172,h:122};
 /* elle çevirme: tut -> kay (yavaşlayarak döner) -> otur (en yakın aya yerleşir) -> bit (bahçe büyür) */
 let elle=null;
 const enYakin=q=>N.reduce((b,n,i)=>dot(q[2],n)>dot(q[2],N[b])?i:b,0);
-function elleBasla(){elle={q:elle?elle.q:Q[cur],g:elle?elle.g:1,faz:'tut',w:[0,0],son:performance.now(),m:cur}}
+function elleBasla(){elle={q:elle?elle.q:dur(cur),g:elle?elle.g:1,rest:elle?elle.rest:dur(cur),faz:'tut',w:[0,0],son:performance.now(),m:cur}}
 function elleCevir(dx,dy,ms){const a=Math.hypot(dx,dy);if(!a||!elle)return;let q=dondur(elle.q,[dy/a,dx/a,0],a);const n=norm(q[2]),u=norm(q[1].map((v,i)=>v-n[i]*dot(q[1],n)));elle.q=[cross(u,n),u,n];
  const k=Math.min(1,ms/60),d=Math.max(ms,4)/1000;elle.w=elle.w.map((w,i)=>w*(1-k)+(i?dy:dx)/d*k)}
 function elleBirak(durdu){if(!elle)return;const s=Math.hypot(...elle.w);if(durdu||still)elle.w=[0,0];else if(s>16)elle.w=elle.w.map(w=>w*16/s);elle.faz='kay'}
 function elleAdim(now,otur){const e=elle,dt=Math.min(.05,(now-e.son)/1000);e.son=now;
  if(e.faz!='bit')e.g=Math.max(0,e.g-dt/.16);
  if(e.faz=='kay'){const s=Math.hypot(...e.w);if(s>2.2){e.q=dondur(e.q,[e.w[1]/s,e.w[0]/s,0],s*dt);e.w=e.w.map(w=>w*Math.exp(-1.9*dt))}
-  else{const m=enYakin(e.q),[ax,an]=fark(e.q,Q[m]);e.A=e.q;e.ax=ax;e.an=an;e.m=m;e.t=0;e.T=still?.01:Math.max(.35,Math.min(.85,3*an/Math.max(s,1.5)));e.faz='otur';otur(m)}}
- else if(e.faz=='otur'){e.t+=dt/e.T;if(e.t>=1){e.q=Q[e.m];e.faz='bit'}else e.q=dondur(e.A,e.ax,e.an*(1-(1-e.t)**3))}
+  else{const m=enYakin(e.q),hedef=dur(m),[ax,an]=fark(e.q,hedef);yonSec(hedef,now,m);e.rest=hedef;e.A=e.q;e.ax=ax;e.an=an;e.m=m;e.t=0;e.T=still?.01:Math.max(.35,Math.min(.85,3*an/Math.max(s,1.5)));e.faz='otur';otur(m)}}
+ else if(e.faz=='otur'){e.t+=dt/e.T;if(e.t>=1){e.q=e.rest;e.faz='bit'}else e.q=dondur(e.A,e.ax,e.an*(1-(1-e.t)**3))}
  else if(e.faz=='bit'){e.g=Math.min(1,e.g+dt/.35);if(e.g>=1){elle=null;drawn=''}}}
-function zarCiz(now,listeler,kum,dilim,hava,yakin){let t=Math.min(1,(now-t0)/DUR),g=1,q=Q[cur],m=cur,dy=0;
- if(t<1){if(t<.18){g=1-t/.18;q=Q[from];m=from}else if(t<.75){let r=(t-.18)/.57;r=r*r*(3-2*r);g=0;q=between(from,cur,r);dy=-Math.round(16*Math.sin(Math.PI*r))}else g=1-(1-(t-.75)/.25)**2}
- if(elle){q=elle.q;g=elle.g;m=elle.m;dy=0}
- const key=t<1||elle?now:'s'+cur;if(key!==drawn){solid(0,m,q,g,dy);drawn=key}
+let duran=-1,donZ=0,donA,donB;
+function zarCiz(now,listeler,kum,dilim,hava,yakin){let t=Math.min(1,(now-t0)/DUR),g=1,m=cur,dy=0;
+ if(t<1){if(donZ!=t0){donZ=t0;donA=dur(from);donB=dur(cur);duran=cur}}else if(!elle&&duran!=cur){duran=cur;GEC.fill(null);yonSec(dur(cur),null,cur,0)}
+ let rest=dur(cur),q=rest;
+ if(t<1){if(t<.18){g=1-t/.18;q=rest=donA;m=from}else if(t<.75){let r=(t-.18)/.57;r=r*r*(3-2*r);g=0;q=between(donA,donB,r);yonSec(donB,now,cur);dy=-Math.round(16*Math.sin(Math.PI*r))}else g=1-(1-(t-.75)/.25)**2}
+ if(elle){q=elle.q;g=elle.g;m=elle.m;dy=0;rest=elle.rest;duran=cur;if(g==0&&(elle.faz=='tut'||elle.faz=='kay'))yonSec(q,now)}
+ const key=t<1||elle?now:'s'+cur;if(key!==drawn){solid(0,m,q,g,dy,rest,now);drawn=key}
  const B=buf[0],x=B.x,a=ara.getContext('2d');a.globalCompositeOperation='source-over';a.clearRect(0,0,W,H);a.drawImage(B.off,0,0);garden(a,m,g,listeler[m]||[],kum[m]);
  if(TON[dilim]){a.globalCompositeOperation='source-atop';a.fillStyle=TON[dilim];a.fillRect(0,0,W,H)}
  const w=yakin?KES.w:W,h=yakin?KES.h:H,ox=yakin?KES.x:0,oy=yakin?KES.y:0;if(B.c.width!=w){B.c.width=w;B.c.height=h}
