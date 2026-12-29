@@ -53,7 +53,12 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--ink)}
 .kod{font-weight:700;font-size:14px;overflow-wrap:anywhere;background:var(--soft);padding:10px;margin:4px 0 8px;user-select:all;-webkit-user-select:all}ol{padding-left:22px;margin:8px 0}li{margin-bottom:6px}
 #kalpY{min-height:1.5em;margin-top:8px}
 .ys{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;border:0;background:none;color:inherit;padding:0;text-align:left;font:500 16px/1.4 Nunito,sans-serif}.ys>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere}.ys .kal{flex:none;text-align:right}.ys p{margin:0}
-.yl{padding:4px 14px}.yl>div{padding:9px 0;border-bottom:2px solid #e8dcc6}.yl>div:last-child{border:0}.yl .ys small{display:block}.yl .kal{font-size:26px;line-height:1}.yl .kal small{display:inline!important;margin-left:5px}.tek1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tum{width:100%;border:0;background:none;color:inherit;min-height:44px}
+.tust{display:flex;gap:8px;align-items:center;margin-bottom:10px}.tust h1{flex:1;text-align:center;font-size:32px;margin:0}.arti{background:var(--ink)!important;color:var(--card);border-color:var(--dis)}.tgun{padding:8px 12px 12px;margin-bottom:10px}.tgun .gun button,.tgun .gun .bos{aspect-ratio:auto;height:44px}.tgun .gun [aria-pressed=true]{background:var(--ink);color:var(--card)}
+main:has(>.e-takvim){padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(75px + env(safe-area-inset-bottom,0px))}.e-takvim .kart:last-child{margin-bottom:0}.kpt{border:0;background:none}
+.yl{padding:4px 14px}.yl>div,.alttan>div:has(.ys){padding:9px 0;border-bottom:2px solid #e8dcc6}.yl>div:last-child,.alttan>div:last-child{border:0}.ys small{display:block;line-height:1.35}.ys .kal{font-size:26px;line-height:1}.ys .kal small{display:inline;margin-left:5px}.buy{display:block;font-size:18px;line-height:1.25;margin-bottom:2px}
+.perde{position:fixed;inset:0;background:rgba(51,35,59,.6);z-index:5}.alttan{position:fixed;inset:auto 0 0;margin:auto;max-width:480px;max-height:88%;overflow:auto;overscroll-behavior:contain;z-index:6;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-width:3px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px))}.alttan h2{margin:0}.alttan>.sat{margin-bottom:8px}.alttan form{margin-top:10px}.kilit{overflow:hidden}
+@media(min-width:481px){.alttan{border-width:3px}}
+.tek1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tum{width:100%;border:0;background:none;color:inherit;min-height:44px}
 .dugme{display:block;text-align:center;text-decoration:none;background:var(--ink);color:var(--bg2,#fff8e9);padding:12px;margin-top:10px;font:22px 'Jersey 10',sans-serif}
 /* Kestirmeler çizimi */
 .ekr{background:#e4e4ea;padding:10px;margin-top:10px;border:3px solid var(--ink);font-size:15px;color:#1c1c1e}.blk{display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px}.blk:last-child{margin-bottom:0}.blk i{width:22px;height:22px;border-radius:6px;flex:none}.blk b{color:#2f7cf6}.blk.ic{margin-left:22px;outline:3px solid #7b1e3a}
@@ -69,7 +74,8 @@ button{touch-action:manipulation}
 .yatay main.ev{flex-direction:row;align-items:center;justify-content:center;gap:32px}.yatay main.ev #sahne{left:0;transform:none;margin:0}.yatay main.ev #ekran{margin:0;flex:0 1 360px;align-self:center}
 .yatay .e-seans #seans,.yatay .e-mola #seans{position:relative;padding-left:56%;min-height:calc((var(--y,100svh) - 40px)/var(--z));display:flex;flex-direction:column;justify-content:center}.yatay .e-seans #seans>button,.yatay .e-mola #seans>button{align-self:center}.yatay .e-seans #seans>button.ana{align-self:stretch}
 .yatay #oda,.yatay #dans,.yatay #kizgin{position:absolute;left:0;top:50%;transform:translateY(-50%);width:53%}.yatay #kizgin{width:42%;left:5%}
-.yatay .e-takvim,.yatay .e-dersler,.yatay .e-ayar,.yatay .e-kestirme{columns:2;column-gap:20px}.yatay #ekran .kart{break-inside:avoid}.yatay .e-takvim h1,.yatay .e-dersler h1,.yatay .e-ayar h1,.yatay .e-kestirme h1,.yatay .e-kestirme h1+p{column-span:all}.yatay .e-takvim>.sat:not(.kart){break-after:avoid}
+.yatay .e-dersler,.yatay .e-ayar,.yatay .e-kestirme{columns:2;column-gap:20px}.yatay #ekran .kart{break-inside:avoid}.yatay .e-dersler h1,.yatay .e-ayar h1,.yatay .e-kestirme h1,.yatay .e-kestirme h1+p{column-span:all}.yatay .e-takvim{display:grid;grid-template-columns:1.15fr 1fr;gap:0 20px;align-items:start}.yatay .e-takvim .tust{grid-column:1}.yatay .e-takvim .tgun{grid-column:1}.yatay .e-takvim .yl{grid-column:2;grid-row:2}
+.tablet .alttan{zoom:var(--z)}.tablet .tgun .gun button,.tablet .tgun .gun .bos{height:58px}
 .yatay .e-tablo,.yatay .e-muzik,.yatay .e-kur,.yatay .e-katil,.yatay .e-giris,.yatay .e-davet,.yatay .e-kart{max-width:560px;margin:auto}
 .tablet main.tek{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}button:disabled{opacity:.45}
 /* iOS tarih kutusu kendi genişliğini dayatmasın */
@@ -79,6 +85,6 @@ form>*{min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;disp
 .ssat{display:flex;gap:8px;align-items:center}.ssat .sarki{min-width:0;flex:1}.ssat .sarki span{overflow-wrap:anywhere}.ssat>.k{flex:none}
 </style></head><body>
 <canvas id="gokyuzu" aria-hidden="true"></canvas><main><button id="yakin" class="k" data-a="yakin">Yaklaş</button><div id="sahne"><canvas id="zar" role="img" aria-label="12 yüzlü bahçe zarı"></canvas><div id="ipucu" role="status" hidden></div></div><div id="ekran"></div>
-</main>
+</main><div id="pencere"></div>
 <div id="alt"><nav aria-label="Bölümler"></nav></div><audio id="ses"></audio>
 <script src="ayar.js"></script><script src="veri.js"></script><script src="sarki.js"></script><script src="zar.js"></script><script src="app.js"></script></body></html>
