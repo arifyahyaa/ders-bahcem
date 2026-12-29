@@ -4,15 +4,32 @@
     ".write": false,
     "oda": {
       "$kod": {
-        ".read": "auth != null && $kod.length == 20",
-        ".write": "auth != null && $kod.length == 20"
+        ".read": "auth != null && (root.child('uye/'+$kod+'/o').val() == auth.uid || root.child('uye/'+$kod+'/sen').val() == auth.uid)",
+        ".write": "auth != null && $kod.length == 20 && (root.child('uye/'+$kod+'/o').val() == auth.uid || root.child('uye/'+$kod+'/sen').val() == auth.uid)",
+        "ad": { ".read": "auth != null && auth.token.email != null" }
+      }
+    },
+    "uye": {
+      "$kod": {
+        ".read": "auth != null && auth.token.email != null",
+        ".validate": "$kod.length == 20 && newData.child('o').val() != newData.child('sen').val()",
+        "$kisi": {
+          ".write": "auth != null && auth.token.email != null && ($kisi == 'o' || $kisi == 'sen') && (!data.exists() || data.val() == auth.uid) && newData.val() == auth.uid"
+        }
+      }
+    },
+    "kisi": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.child('kod').isString() && newData.child('kod').val().length == 20 && (newData.child('kisi').val() == 'o' || newData.child('kisi').val() == 'sen')"
       }
     },
     "durum": {
       "$kod": {
-        ".read": "$kod.length == 20",
         "$kisi": {
-          ".write": "auth != null && $kod.length == 20 && ($kisi == 'o' || $kisi == 'sen')",
+          ".read": "$kod.length == 20",
+          ".write": "auth != null && ($kisi == 'o' || $kisi == 'sen') && (root.child('uye/'+$kod+'/o').val() == auth.uid || root.child('uye/'+$kod+'/sen').val() == auth.uid)",
           ".validate": "newData.val() == 'evet' || newData.val() == 'hayir'"
         }
       }

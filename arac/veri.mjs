@@ -1,7 +1,7 @@
 /* Veri katmanı. ayar.js'de Firebase bilgisi varsa Realtime Database, yoksa yalnızca bu tarayıcıda çalışan deneme kaydı. */
 import {initializeApp} from 'firebase/app';
-import {getAuth,signInAnonymously,connectAuthEmulator} from 'firebase/auth';
-import {getDatabase,ref,onValue,update,connectDatabaseEmulator} from 'firebase/database';
+import {getAuth,signInAnonymously,connectAuthEmulator,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'firebase/auth';
+import {getDatabase,ref,get,onValue,update,connectDatabaseEmulator} from 'firebase/database';
 
 const koy=(o,yol,v)=>{const p=yol.split('/');let q=o;for(const k of p.slice(0,-1))q=q[k]&&typeof q[k]=='object'?q[k]:(q[k]={});if(v==null)delete q[p.at(-1)];else q[p.at(-1)]=v};
 const hataYok=()=>{};
@@ -11,10 +11,21 @@ function yerel(kod){
  addEventListener('storage',e=>{if(e.key==ad)cb(oku())});
  return{dinle(f){cb=f;queueMicrotask(()=>f(oku()))},async yaz(m,d){const o=oku();for(const[k,v]of Object.entries(m))koy(o,k,v);if(d)o._durum={...o._durum,...d};localStorage.setItem(ad,JSON.stringify(o));cb(o)},simdi:()=>Date.now(),bagli:f=>f(true)};
 }
-function bulut(kod,ayar){
+let bag;
+function baglan(ayar){if(bag)return bag;
  const app=initializeApp(ayar),auth=getAuth(app),db=getDatabase(app);
  if(ayar.taklit){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectDatabaseEmulator(db,'127.0.0.1',9000)}
- let fark=0;const giris=signInAnonymously(auth);
+ return bag={auth,db}}
+/* mail ile giriş: uye/{kod}/{kisi}=uid (kim hangi avatar), kisi/{uid}={kod,kisi} (hesabın bahçesi) */
+function hesap(ayar){const{auth,db}=baglan(ayar),oku=async y=>(await get(ref(db,y))).val();auth.languageCode='tr';
+ return{hazir:auth.authStateReady(),mail:()=>auth.currentUser?.email||'',
+  gir:(m,s)=>signInWithEmailAndPassword(auth,m,s),ac:(m,s)=>createUserWithEmailAndPassword(auth,m,s),sifre:m=>sendPasswordResetEmail(auth,m),cik:()=>signOut(auth),
+  bahcem:()=>oku('kisi/'+auth.currentUser.uid),
+  uyeOl:(kod,kisi)=>update(ref(db),{[`uye/${kod}/${kisi}`]:auth.currentUser.uid,['kisi/'+auth.currentUser.uid]:{kod,kisi}}),
+  davet:async kod=>({ad:await oku(`oda/${kod}/ad`),uye:await oku('uye/'+kod)||{},ben:auth.currentUser.uid})}}
+function bulut(kod,ayar){
+ const{auth,db}=baglan(ayar);
+ let fark=0;const giris=auth.authStateReady().then(()=>auth.currentUser||signInAnonymously(auth));
  /* sunucuya ulaşmadan sayfa kapanırsa kalıcı kayıtlar kaybolmasın: bekleyenler cihazda tutulur, açılışta yeniden gönderilir */
  const KY='kuyruk-'+kod,kuyruk=()=>{try{return JSON.parse(localStorage.getItem(KY)||'{}')}catch{return{}}},sakla=q=>{try{localStorage.setItem(KY,JSON.stringify(q))}catch{}},
   kalici=m=>Object.fromEntries(Object.entries(m).filter(([k])=>/^(ekim|ceza|olay|ders|ad)(\/|$)/.test(k))),
@@ -31,3 +42,4 @@ function bulut(kod,ayar){
   bagli:f=>onValue(ref(db,'.info/connected'),s=>f(!!s.val()))};
 }
 window.veriAc=(kod,ayar)=>ayar?bulut(kod,ayar):yerel(kod);
+window.hesapAc=ayar=>ayar?hesap(ayar):null;
