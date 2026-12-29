@@ -59,11 +59,14 @@ const muzik=(hepsi=true)=>{const q=an(),oy=q&&!$('ses').paused;return `<div clas
 const dk=g=>S.kisi=='iki'?(g.sen+g.o)/2:g[S.kisi],toplamSaat=()=>kum[bugun.getMonth()];
 let hata='',yaz_=null;
 const kopyaKutu=(id,ad,t)=>`<p style="margin-top:12px"><b>${ad}</b></p><div class="kod" id="${id}">${esc(t)}</div><button class="k" data-a="kopya" data-v="${id}">${bilgi==id?'Kopyalandı':'Kopyala'}</button>`;
+/* bahçe henüz ekranda değilken: neyi beklediğimizi söyle */
+let gec=false;setTimeout(()=>{gec=true;if(V&&!D.ad)ciz()},8000);
+const araniyor=()=>`<p>${hata||(yuklendi?'Bu bağlantıda bir bahçe bulunamadı. Bahçeyi kurduğun cihazda uygulamayı açıp yenile, sonra burayı yeniden dene.':gec?'Veritabanına bağlanılamıyor. İnterneti kontrol et; sürüyorsa VPN ya da reklam engelleyiciyi kapatıp dene.':'Bahçe aranıyor.')}</p>${hata||yuklendi||gec?'<button class="ana" data-a="yenile" style="margin-top:14px">Yeniden dene</button><button data-a="cik" style="margin-top:12px;width:100%">'+(silK=='cik'?'Emin misin?':'Başka bağlantı gir ya da yeni bahçe kur')+'</button>':''}`;
 const EKR={
 kur(){return `<h1>Bahçenizi kurun</h1>${AYAR?'':'<p style="margin-bottom:14px"><b>Deneme sürümü:</b> ortak veritabanı henüz bağlı değil, veriler yalnızca bu tarayıcıda kalır.</p>'}${hata?`<div class="kart" role="alert"><h3>${hata}</h3></div>`:''}<form class="kart" data-f="kur"><label for="ado">Uzun saçlı avatarın adı</label><input id="ado" required maxlength="20" autocomplete="off"><label for="ads">Kısa saçlı avatarın adı</label><input id="ads" required maxlength="20" autocomplete="off"><label for="kb">Sen hangisisin?</label><select id="kb"><option value="sen">Kısa saçlı</option><option value="o">Uzun saçlı</option></select><button class="ana">Yeni bahçe aç</button></form>
  <form class="kart" data-f="link"><label for="lnk">Bahçe zaten açıldıysa davet bağlantısını yapıştır</label><input id="lnk" required autocomplete="off"><button>Katıl</button></form>`},
-katil(){return `<h1>Sen kimsin?</h1>${D.ad?`<div class="sec"><button class="ana" data-a="benim" data-v="o">${esc(D.ad.o)}</button><button class="ana" data-a="benim" data-v="sen">${esc(D.ad.sen)}</button></div>`:`<p>${hata||'Bahçe aranıyor.'}</p>`}`},
-yukle(){return `<div id="seans"><h1>Bahçe açılıyor</h1><p>${hata||'İnternet bağlantısı bekleniyor.'}</p></div>`},
+katil(){return `<h1>Sen kimsin?</h1>${D.ad?`<div class="sec"><button class="ana" data-a="benim" data-v="o">${esc(D.ad.o)}</button><button class="ana" data-a="benim" data-v="sen">${esc(D.ad.sen)}</button></div>`:araniyor()}`},
+yukle(){return `<div id="seans"><h1>Bahçe açılıyor</h1>${araniyor()}</div>`},
 ayar(){const k=location.origin+location.pathname,url=`${AYAR?.databaseURL||'(veritabanı bağlanınca burada görünecek)'}${AYAR?`/durum/${kod}/${ben}.json`:''}`;return `<h1>Ayarlar</h1><div class="kart"><h3>Bahçe bağlantısı</h3><p>${esc(KIM[es])} bu bağlantıyla bahçeye girer. Bağlantıyı bilen herkes girebilir, başkasıyla paylaşmayın.</p>${kopyaKutu('b1','Davet',`${k}#katil-${kod}`)}</div>
  <div class="kart"><h3>iPhone ve iPad’de uygulama uyarısı</h3><ol><li>Kestirmeler’de <b>Otomasyon</b>, <b>+</b>, <b>Uygulama</b>. Yasaklı uygulamaları seç, <b>Açıldığında</b> ve <b>Hemen Çalıştır</b>.</li><li><b>URL’nin İçeriğini Al</b> eylemini ekle, birinci adresi yapıştır.</li><li><b>Eğer</b> eylemini ekle: URL’nin İçeriği, <b>içeriyor</b>, <b>evet</b>.</li><li>Eğer’in içine <b>URL’leri Aç</b> koy, ikinci adresi yapıştır.</li></ol>${kopyaKutu('b2','Birinci adres',url)}${kopyaKutu('b3','İkinci adres',`${k}#uyari-${kod}-${ben}`)}</div>
  <div class="kart"><h3>Yedek</h3><p>Bütün bahçenizin bir kopyasını dosya olarak indir. Ayda bir almanız yeter.</p><button class="k" data-a="yedek" style="margin-top:8px">Yedek indir</button></div><p><small>${AYAR?(bagli?'Bağlı.':'Bağlantı yok, bağlanınca eşitlenecek.'):'Deneme kipi: veriler yalnızca bu tarayıcıda.'} Hava durumu: Open-Meteo.com</small></p><button data-a="cik" style="width:100%;margin-top:12px">${silK=='cik'?'Emin misin? Bahçe silinmez, bağlantıyla geri girersin':'Bu cihazdan çık'}</button>`},
@@ -117,7 +120,9 @@ const sayac=sn=>{const k=$('kalan');if(k)k.textContent=String(Math.floor(sn/60))
       seans{iki|o|sen: {id,durum:'davet'|'suruyor',kuran,t,bas,sure,ceza,ck,uyari:{t,kim}}}
  Seans bitişi iki cihazda da aynı kimlikle yazılır; ikisi birden yazsa da tek kayıt olur. */
 let onceki=null,uyariBekle=false,ertele=false;
-const yaz=(m,d)=>V.yaz(m,d).catch(()=>{sonuc='Kaydedilemedi. İnternetini kontrol edip yeniden dene.';ciz()});
+/* Firebase hatasını anlaşılır söyle */
+const neden=e=>{const c=String(e?.code||e?.message||e);return /operation-not-allowed|admin-restricted|configuration-not-found/.test(c)?'Firebase’de Anonymous girişi kapalı görünüyor.':/permission/i.test(c)?'Firebase kuralları izin vermiyor. Rules adımını kontrol et.':/network/.test(c)?'İnternet bağlantısı kurulamadı.':'Bahçeye ulaşılamadı ('+c.slice(0,60)+').'};
+const yaz=(m,d)=>V.yaz(m,d).catch(e=>{if(!D.ad)hata=neden(e);sonuc='Kaydedilemedi. İnternetini kontrol edip yeniden dene.';ciz()});
 const surer=x=>x?.durum=='suruyor',DAVET_OMRU=6e5;
 function oku(eski){const now=V.simdi();Object.assign(KIM,D.ad||{});
  const ekim=Object.entries(D.ekim||{}).map(([id,e])=>({id,...e})).filter(e=>e.t?.startsWith(Y+'-')).sort((a,b)=>(a.b||0)-(b.b||0)),onceT=toplamSaat()||0,onceSeri=seri;
@@ -141,7 +146,10 @@ function oku(eski){const now=V.simdi();Object.assign(KIM,D.ad||{});
   if(uyariBekle){uyariBekle=false;history.replaceState(null,'',`#oda-${kod}-${ben}`);if(S.seans){if(!S.seans.uyari)yaz({[`seans/${S.seans.yol}/uyari`]:{t:now,kim:ben}})}else sonuc=ceza(ben)?'Uygulamalar kilitli!':S.mola?'':'Şu an seans yok, uygulamana dönebilirsin.'}}
  yuklendi=yuklendi||!eski}
 const elde=()=>ekle||document.activeElement?.matches?.('input:not([type=range]),textarea,select');
-function geldi(d,eski){D=d;const v=S.seans?.id+!!uyari+!!S.davet+!!S.mola;oku(eski);if(v==S.seans?.id+!!uyari+!!S.davet+!!S.mola&&elde())ertele=true;else ciz()}
+function geldi(d,eski){D=d;
+ if(!eski&&!d.ad&&AYAR&&!yaz_){/* deneme sürümünde bu cihazda kurulmuş bahçeyi ortak veritabanına taşı */let y=null;try{y=JSON.parse(localStorage.getItem('yerel-'+kod))}catch{}
+  if(y?.ad){delete y._durum;delete y.dr;yaz(y)}}
+ if(d.ad)hata='';const v=S.seans?.id+!!uyari+!!S.davet+!!S.mola;oku(eski);if(v==S.seans?.id+!!uyari+!!S.davet+!!S.mola&&elde())ertele=true;else ciz()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(ertele&&!elde()){ertele=false;ciz()}},50));
 /* basarili: süre doldu · değilse kim bozduysa ona ceza */
 function bitir(basarili,kim=ben){const s=S.seans;if(!s||s.kapandi||!yuklendi)return;s.kapandi=true;const son=s.bas+s.sure*6e4,u={[`seans/${s.yol}`]:null},kayit={t:iso(new Date(basarili?son:V.simdi())),dk:s.sure,k:s.yol,b:s.bas};
@@ -175,8 +183,9 @@ const IS={git:v=>{S.ekran=v;ekle=false;sonuc='';scrollTo(0,0)},sure:v=>{S.sure=+
  bugune:()=>{if(elle||performance.now()-t0<DUR)return;cur=from=bugun.getMonth();tema()},kartKapat:()=>{kart=''},
  olaySil:v=>{if(silK!=v)return void(silK=v);silK='';yaz({['olay/'+v]:null})},dersSil:v=>{if(silK!='d'+v)return void(silK='d'+v);silK='';S.dersler[ben].splice(+v,1);dersYaz()},konuSil:v=>{if(silK!='k'+v)return void(silK='k'+v);silK='';const[i,j]=v.split(',');S.dersler[ben][i].k.splice(+j,1);dersYaz()},
  kopya:v=>{const el=$(v);navigator.clipboard?.writeText(el.textContent).then(()=>{bilgi=v;ciz()},()=>getSelection().selectAllChildren(el));return 1},
+ yenile:()=>{location.reload();return 1},
  yedek:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kod,tarih:new Date().toISOString(),oda:D},null,1)],{type:'application/json'}));a.download=`bahce-yedek-${B}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return 1},
- cik:()=>{if(silK!='cik')return void(silK='cik');localStorage.removeItem('oda');location.hash='';location.reload();return 1},
+ cik:()=>{if(silK!='cik')return void(silK='cik');localStorage.removeItem('oda');history.replaceState(null,'',location.pathname);location.reload();return 1},
  kart:()=>{if(elle||performance.now()-t0<DUR)return;const l=bahce[cur],a=`${Y}-${String(cur+1).padStart(2,'0')}`,t=k=>sureK(top(k,q=>q.startsWith(a))),sol=l.filter(e=>e.sol).length,ik=sureK(S.ekim[cur].reduce((n,e)=>n+(e.k=='iki'&&!e.sol&&!e.geri?e.dk:0),0));kart=ayKarti(cur,bahce,kum,[`Birlikte ${ik} çalıştık`,`${KIM.o} ${t('o')}, ${KIM.sen} ${t('sen')}`,`${l.length-sol} çiçek açtı, ${sol} çiçek soldu`,`${KIM.o} ve ${nin(KIM.sen)} bahçesi`],`${AY[cur]} ${Y}`,BG[cur]);scrollTo(0,0)},
  sor:()=>sor=true,devam:()=>sor=false,birak:()=>{bitir(false,ben);return 1},ekle:()=>ekle=true,
  ay:v=>{const d=new Date(S.tak[0],S.tak[1]+ +v,1);S.tak=[d.getFullYear(),d.getMonth()]},gunsec:v=>S.secili=v,yakin:()=>{S.yakin=!S.yakin;fit();scrollTo(0,0)},ders:v=>S.ders=v,zaray:v=>{don(+v);return performance.now()-t0<50?0:1},tay:v=>{bilgi='';S.tabloAy=(S.tabloAy??bugun.getMonth())+ +v},isaret:v=>{const[i,j]=v.split(',');const k=S.dersler[ben][i].k[j];k[1]=k[1]?0:1;dersYaz()},
@@ -227,7 +236,7 @@ function dongu(n){if(!$('sahne').hidden)if(elle)elleAdim(n,elleOturdu);gokCiz($(
 /* açılış: #oda-KOD-kisi, #katil-KOD, #uyari-KOD-kisi ya da bu cihazda kayıtlı oda */
 const kaydet=()=>{localStorage.setItem('oda',kod+'-'+ben);history.replaceState(null,'',`#oda-${kod}-${ben}`)};
 function gir(ayni){es=ben=='o'?'sen':'o';S.ders=ben;if(!katiliyor)kaydet();if(ayni&&V){oku();ciz();return}
- V=veriAc(kod,AYAR);V.dinle(geldi,()=>{hata='Bahçeye ulaşılamadı. Bağlantını kontrol edip sayfayı yenile.';ciz()});V.bagli(b=>{bagli=b;if(S.ekran=='ayar')ciz()});if(yaz_){yaz_();yaz_=null}}
+ V=veriAc(kod,AYAR);V.dinle(geldi,e=>{hata=neden(e);ciz()});V.bagli(b=>{bagli=b;if(S.ekran=='ayar')ciz()});if(yaz_){yaz_();yaz_=null}}
 function coz(){const m=/^#(oda|katil|uyari)-([a-z0-9]{20})(?:-(o|sen))?$/.exec(location.hash),k=localStorage.getItem('oda');if(m){const ayni=V&&m[2]==kod&&(!m[3]||m[3]==ben);if(V&&!ayni)return location.reload();kod=m[2];if(m[3])ben=m[3];katiliyor=!m[3];uyariBekle=m[1]=='uyari';if(ayni){if(yuklendi)oku();ciz()}else gir()}else if(k&&!V){[kod,ben]=k.split('-');gir()}}
 addEventListener('hashchange',coz);
 async function havaAl(){try{const c=(await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.98&current=weather_code')).json()).current.weather_code;S.hava=c<2?'acik':c<50?'bulutlu':c>=71&&c<=77||c==85||c==86?'kar':'yagmur';tema()}catch{}}
