@@ -9,7 +9,7 @@ const hataYok=()=>{};
 function yerel(kod){
  const ad='yerel-'+kod,oku=()=>JSON.parse(localStorage.getItem(ad)||'{}');let cb=hataYok;
  addEventListener('storage',e=>{if(e.key==ad)cb(oku())});
- return{dinle(f){cb=f;queueMicrotask(()=>f(oku()))},async yaz(m,d){const o=oku();for(const[k,v]of Object.entries(m))koy(o,k,v);if(d)o._durum={...o._durum,...d};localStorage.setItem(ad,JSON.stringify(o));cb(o)},simdi:()=>Date.now(),bagli:f=>f(true)};
+ return{dinle(f){cb=f;queueMicrotask(()=>f(oku()))},async yaz(m,d){const o=oku();for(const[k,v]of Object.entries(m))koy(o,k,v);if(d)o._durum={...o._durum,...d};localStorage.setItem(ad,JSON.stringify(o));cb(o)},simdi:()=>Date.now(),isaret(){},bagli:f=>f(true)};
 }
 let bag;
 function baglan(ayar){if(bag)return bag;
@@ -40,6 +40,8 @@ function bulut(kod,ayar){
    giris.then(()=>onValue(ref(db,'oda/'+kod),s=>{const v=s.val()||{};try{localStorage.setItem('son-'+kod,JSON.stringify(v))}catch{}f(v,false)},hata)).catch(hata)},
   async yaz(m,d){const p=kalici(m),id=Date.now()+'-'+Math.random().toString(36).slice(2,7);if(Object.keys(p).length)sakla({...kuyruk(),[id]:p});
    await giris;const u=tam(m);for(const[k,x]of Object.entries(d||{}))u[`durum/${kod}/${k}`]=x;try{await update(ref(db),u)}finally{sil(id)}},
+  /* kestirmenin bıraktığı 'yasaklı uygulama açıldı' işareti (sunucu saati) */
+  isaret:(kisi,f)=>giris.then(()=>onValue(ref(db,`acildi/${kod}/${kisi}`),s=>s.val()&&f(s.val()),hataYok)).catch(hataYok),
   simdi:()=>Date.now()+fark,
   bagli:f=>onValue(ref(db,'.info/connected'),s=>f(!!s.val()))};
 }

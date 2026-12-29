@@ -25,6 +25,15 @@
         ".validate": "newData.child('kod').isString() && newData.child('kod').val().length == 20 && (newData.child('kisi').val() == 'o' || newData.child('kisi').val() == 'sen')"
       }
     },
+    "acildi": {
+      "$kod": {
+        "$kisi": {
+          ".read": "$kod.length == 20",
+          ".write": "$kod.length == 20 && ($kisi == 'o' || $kisi == 'sen') && root.child('uye/'+$kod).exists()",
+          ".validate": "newData.val() == now"
+        }
+      }
+    },
     "durum": {
       "$kod": {
         "$kisi": {
