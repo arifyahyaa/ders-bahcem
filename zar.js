@@ -304,7 +304,12 @@ function zarCiz(now,listeler,kum,dilim,hava,yakin){let t=Math.min(1,(now-t0)/DUR
 
 /* çalışma odası: masada iki avatar, ortada büyüyen çiçek */
 const GOK={sabah:'#ffd9c4',gunduz:'#a9d8ee',aksam:'#f2a07e',gece:'#262250'};
-function oda(c,m,k,ikili,dilim,hava,muzik,now,kahve,tek){const kiz=ikili||tek=='o',erkek=ikili||tek=='sen';if(c.width!=132){c.width=132;c.height=118}const x=c.getContext('2d'),R_=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)},T=still?0:now/1000,lamba=dilim=='gece'||dilim=='aksam'||hava=='yagmur',koy=(n,X,ayak)=>{const g=OZEL[n];spr(x,g,X+(g.w>>1),ayak,1)};
+const kalpSekil=(R_,X,Y,b)=>{X=Math.round(X);Y=Math.round(Y);if(!b){R_(X-2,Y-1,2,2,'#e2536d');R_(X+1,Y-1,2,2,'#e2536d');R_(X-2,Y,5,1,'#e2536d');R_(X-1,Y+1,3,1,'#e2536d');R_(X,Y+2,1,1,'#e2536d');return}
+ [[-3,-4,3],[1,-4,3],[-4,-3,9],[-4,-2,9],[-4,-1,9],[-3,0,7],[-2,1,5],[-1,2,3],[0,3,1]].forEach(([a,j,w])=>{R_(X+a-1,Y+j,w+2,1,OUT);R_(X+a,Y+j-1,w,1,OUT);R_(X+a,Y+j+1,w,1,OUT)});[[-3,-4,3],[1,-4,3],[-4,-3,9],[-4,-2,9],[-4,-1,9],[-3,0,7],[-2,1,5],[-1,2,3],[0,3,1]].forEach(([a,j,w])=>R_(X+a,Y+j,w,1,'#e2536d'));R_(X-3,Y-3,2,2,'#ffc2d2')};
+/* kalp: gönderenden öbürüne uçar (1,2 sn), sonra başının üstünde küçük kalpler yükselir */
+const KALP=4500,kalpCiz=(x,R_,kim,g)=>{const a=kim=='o'?42:90,b=132-a;if(still)return kalpSekil(R_,b,46,1);if(g<1200){const r=g/1200,e=r*r*(3-2*r);return kalpSekil(R_,a+(b-a)*e,48-26*Math.sin(Math.PI*r),1)}
+ const h=(g-1200)/(KALP-1200);x.globalAlpha=Math.min(1,(1-h)*2);kalpSekil(R_,b,47-Math.round(2*Math.abs(Math.sin(g/260))),1);for(let i=0;i<5;i++){const t=h*1.5-i*.13;if(t<=0||t>=1)continue;x.globalAlpha=1-t;kalpSekil(R_,b+[-9,8,-4,11,-12][i]+2*Math.sin(t*7+i),46-t*26,0)}x.globalAlpha=1};
+function oda(c,m,k,ikili,dilim,hava,muzik,now,kahve,tek,kalpler=[]){const kiz=ikili||tek=='o',erkek=ikili||tek=='sen';if(c.width!=132){c.width=132;c.height=118}const x=c.getContext('2d'),R_=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)},T=still?0:now/1000,lamba=dilim=='gece'||dilim=='aksam'||hava=='yagmur',koy=(n,X,ayak)=>{const g=OZEL[n];spr(x,g,X+(g.w>>1),ayak,1)};
  R_(0,0,132,118,'#ecd0a2');for(let i=0;i<132;i+=16)R_(i,0,1,89,'#e0bf8c');R_(0,86,132,3,'#c99a66');R_(0,89,132,29,'#a8683c');for(let i=5;i<132;i+=26)R_(i,90,1,28,'#94593b');R_(16,101,102,14,'#e9ddd6');R_(18,103,98,10,'#d8c6c2');
  /* pencere */R_(37,6,58,34,OUT);R_(38,7,56,32,'#8a5a3c');x.save();x.beginPath();x.rect(41,10,50,26);x.clip();x.translate(41,10);let f=GOK[dilim];if(hava=='yagmur'||hava=='kar')f=`rgb(${mix(col(f),dilim=='gece'?[50,50,80]:[160,170,190],.55).map(Math.round)})`;R_(0,0,50,26,f);gok(x,50,26,dilim,hava,now,false);x.restore();R_(65,10,2,26,'#8a5a3c');R_(35,39,62,3,'#7a4a34');
  /* her vakitte başka eşyalar */if(muzik)plakAci+=still?0:.035;const raf=X=>{R_(X,44,34,2,'#7a4a34');R_(X,46,34,1,'#5c3529')};
@@ -321,7 +326,8 @@ function oda(c,m,k,ikili,dilim,hava,muzik,now,kahve,tek){const kiz=ikili||tek=='
  const p=bitki(m,k);for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++){const q=p.d[j*p.w+i];if(q)R_(48+i,28+j,1,1,q)}R_(51,50,11,2,OUT);R_(52,51,9,7,OUT);R_(52,51,9,1,'#e08a5a');R_(53,52,7,5,'#c8622b');
  if(muzik){const y=(T*6)%16,X=dilim=='gece'?21+Math.round(2*Math.sin(T*2)):76+Math.round(2*Math.sin(T*2));x.globalAlpha=Math.max(0,1-y/16);R_(X,1-y,1,5,OUT);R_(X-2,5-y,3,2,OUT);R_(X+1,1-y,2,1,OUT);x.globalAlpha=1}
  x.restore();if(kiz)bardaklar(x,'o',kahve.o,T);if(erkek)bardaklar(x,'sen',kahve.sen,T);
- if(dilim=='gece'){x.fillStyle='rgba(28,22,84,.16)';x.fillRect(0,0,132,118)}}
+ if(dilim=='gece'){x.fillStyle='rgba(28,22,84,.16)';x.fillRect(0,0,132,118)}
+ for(const q of kalpler)kalpCiz(x,R_,q.kim,now-q.t)}
 let plakAci=0;
 
 /* tablo çiçekleri, hep pembe: küçük çiçek, normal çiçek, sarılı buket, büyük buket */
